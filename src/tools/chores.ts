@@ -58,9 +58,14 @@ Returns chores with their assignees, due dates, and completion status.`,
 
         let chores = result.chores;
 
+        // The API returns "complete" for done chores, but this tool's enum
+        // (and callers) use "completed". Normalize so filtering and display match.
+        const normStatus = (s: string | undefined) =>
+          s === "complete" ? "completed" : s;
+
         // Filter by status
         if (status !== "all") {
-          chores = chores.filter((chore) => chore.attributes.status === status);
+          chores = chores.filter((chore) => normStatus(chore.attributes.status) === status);
         }
 
         // Build category lookup for assignee names
@@ -99,7 +104,7 @@ Returns chores with their assignees, due dates, and completion status.`,
               `- ${attrs.summary}`,
               `  ID: ${chore.id}`,
               `  Date: ${formatDateForDisplay(attrs.start)}${attrs.start_time ? ` at ${attrs.start_time}` : ""}`,
-              `  Status: ${attrs.status}`,
+              `  Status: ${normStatus(attrs.status)}`,
             ];
 
             if (assigneeName) {
